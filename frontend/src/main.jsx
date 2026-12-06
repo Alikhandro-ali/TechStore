@@ -1,0 +1,42 @@
+import React, { useEffect, useMemo, useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import './style.css'
+
+const money = (n) => new Intl.NumberFormat('ru-KZ').format(n) + ' ₸'
+
+function App() {
+  const [items, setItems] = useState([])
+  const [error, setError] = useState('')
+  const [query, setQuery] = useState('')
+  const [category, setCategory] = useState('Все')
+  const [cart, setCart] = useState({})
+  useEffect(() => {
+    fetch('/api/products')
+      .then(r => { if (!r.ok) throw new Error('API недоступен'); return r.json() })
+      .then(setItems)
+      .catch(() => setError('Не удалось загрузить товары. Запусти backend: uvicorn app.main:app --reload'))
+  }, [])
+  const categories = ['Все', ...new Set(items.map(p => p.category))]
+  const visible = useMemo(() => items.filter(p =>
+    (category === 'Все' || p.category === category) &&
+    p.name.toLowerCase().includes(query.toLowerCase())
+  ), [items, category, query])
+  const qty = Object.values(cart).reduce((a, b) => a + b, 0)
+  const total = items.reduce((a, p) => a + (cart[p.id] || 0) * p.price_kzt, 0)
+  const add = (p) => setCart(prev => ({ ...prev, [p.id]: Math.min(p.stock, (prev[p.id] || 0) + 1) }))
+  return <div>
+    <header><div className="shell top"><strong className="logo">Tech<span>Store</span></strong><nav><a href="#catalog">Каталог</a><a href="#about">О проекте</a></nav><div className="cart">🛒 Корзина: {qty} · {money(total)}</div></div></header>
+    <main className="shell">
+      <section className="hero"><div><div className="eyebrow">КОМПЬЮТЕРНЫЕ КОМПЛЕКТУЮЩИЕ</div><h1>Собери свой <em>идеальный ПК.</em></h1><p>Процессоры, видеокарты, память и накопители. Выбирай комплектующие по отличной цене.</p><a className="cta" href="#catalog">Смотреть каталог →</a></div><div className="hero-graphic">⚡<small>TECHSTORE / HARDWARE</small></div></section>
+      <section id="catalog"><div className="section-title"><div><div className="eyebrow">SHOP / 01</div><h2>Каталог комплектующих</h2></div><div className="count">{visible.length} товаров</div></div>
+        <div className="filters"><input aria-label="Поиск" placeholder="Поиск по названию..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Категория" value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></div>
+        {error && <div className="error">{error}</div>}
+        <div className="products">{visible.map(p=><article className="product" key={p.id}><div className="product-art">▣</div><div className="product-body"><div className="category">{p.category}</div><h3>{p.name}</h3><p className="stock">{p.stock ? '● В наличии · ' + p.stock + ' шт.' : 'Нет в наличии'}</p><div className="purchase"><strong>{money(p.price_kzt)}</strong><button disabled={!p.stock || (cart[p.id]||0)>=p.stock} onClick={()=>add(p)}>{(cart[p.id]||0)>0 ? '+ Ещё' : 'В корзину'}</button></div></div></article>)}</div>
+        {!error && items.length===0 && <p>Загружаем каталог...</p>}
+        {!error && items.length>0 && visible.length===0 && <p>По запросу ничего не найдено.</p>}
+      </section>
+      <section className="about" id="about"><h2>TechStore — учебный IT-проект</h2><p>Команда: Туленов Мухаммедали (PM / Backend), Максат Мирас (Frontend), Сапабек Аян (Design & QA).</p><p>Первый MVP: каталог и корзина. Оформление заказов будет добавлено на следующем этапе.</p></section>
+    </main><footer><div className="shell">© TechStore · Educational project</div></footer>
+  </div>
+}
+createRoot(document.getElementById('root')).render(<App />)
