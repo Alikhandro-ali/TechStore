@@ -6,8 +6,4 @@
 - [Docker Compose](../../compose.yaml) — `compose.yaml`
 - [План релизов](../../docs/release-plan.md) — `docs/release-plan.md`
 
-## Статус и ограничения
-
-Отдельный бюджет, договор и фактические расходы в текущей ветке отсутствуют.
-
 [← Все лабораторные](../README.md)
