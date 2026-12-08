@@ -1,0 +1,38 @@
+name: AI weekly status report
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 5 * * 1'
+  push:
+    paths:
+      - 'scripts/status_report.py'
+      - 'scripts/status-prompt.txt'
+      - '.github/workflows/status-report.yml'
+permissions:
+  contents: read
+  issues: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Start local Ollama
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama:0.6.8
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/tags && break; sleep 2; done
+          docker exec ollama ollama pull qwen2.5:1.5b
+      - run: python scripts/status_report.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: status-report
+          path: |
+            status-facts.json
+            status-report.md
+            verification.md
