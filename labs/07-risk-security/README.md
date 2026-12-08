@@ -11,8 +11,4 @@
 - [Issue #6](https://github.com/Alikhandro-ali/TechStore/issues/6)
 - [Issue #7](https://github.com/Alikhandro-ali/TechStore/issues/7)
 
-## Статус и ограничения
-
-Сканирование и тесты выполнены; это не гарантия отсутствия всех уязвимостей.
-
 [← Все лабораторные](../README.md)
