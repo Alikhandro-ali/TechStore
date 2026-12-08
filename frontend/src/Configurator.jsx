@@ -1,0 +1,19 @@
+import React,{useState} from 'react'
+const specs={
+ 'AMD Ryzen 5 7600':{socket:'AM5',ram:'DDR5'},
+ 'Intel Core i5-14600KF':{socket:'LGA1700',ram:'DDR4/DDR5'},
+ 'MSI B650 Gaming Plus WiFi':{socket:'AM5',ram:'DDR5'},
+ 'Kingston Fury Beast 32GB DDR5':{ram:'DDR5'}
+}
+const categories=['Процессоры','Материнские платы','Оперативная память','Видеокарты','SSD']
+export default function Configurator({items,money}){
+ const [chosen,setChosen]=useState({})
+ const parts=categories.map(c=>items.find(p=>p.id===Number(chosen[c])))
+ const [cpu,board,ram]=parts
+ const a=specs[cpu?.name],b=specs[board?.name],r=specs[ram?.name]
+ const errors=[]
+ if(a&&b&&a.socket!==b.socket) errors.push('Сокеты процессора и платы несовместимы')
+ if(b&&r&&b.ram!==r.ram) errors.push('Тип памяти не подходит к плате')
+ const known=cpu&&board&&ram&&a&&b&&r
+ return <section className="about"><h2>Конфигуратор ПК</h2>{categories.map(c=><p key={c}><label>{c} <select value={chosen[c]||''} onChange={e=>setChosen(v=>({...v,[c]:e.target.value}))}><option value="">Выберите</option>{items.filter(p=>p.category===c&&p.stock>0).map(p=><option key={p.id} value={p.id}>{p.name} — {money(p.price_kzt)}</option>)}</select></label></p>)}<p>Стоимость: {money(parts.reduce((sum,p)=>sum+(p?.price_kzt||0),0))}</p><p role="status">{errors.length?errors.join('; '):known?'Сокет и тип памяти совместимы':'Выберите CPU, плату и память с известными характеристиками'}</p><small>Проверка ограничена сокетом и типом RAM для известных моделей. Питание, габариты и BIOS необходимо проверить отдельно.</small></section>
+}
