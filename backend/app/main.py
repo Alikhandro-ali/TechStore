@@ -196,7 +196,9 @@ def logout(authorization: str | None = Header(default=None)):
 def require_admin(db, authorization):
     account = db.get(Account,current_account(db,authorization))
     admin_email = os.getenv("ADMIN_EMAIL","").strip().lower()
-    if not admin_email or account.email != admin_email:
+    admin_password = os.getenv("ADMIN_PASSWORD","")
+    salt, expected = account.password_hash.split(":")
+    if not admin_email or account.email != admin_email or not admin_password or not hmac.compare_digest(expected,password_hash(admin_password,salt)):
         raise HTTPException(403,"Admin access required")
     return account
 
