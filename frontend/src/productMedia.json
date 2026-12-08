@@ -11,8 +11,8 @@
   },
   "NVIDIA GeForce RTX 4060 8GB": {
     "slug": "rtx-4060",
-    "url": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6549/6549561_sd.jpg",
-    "source": "https://www.bestbuy.com/site/pny-geforce-rtx-4060-8gb-gddr6-pcie-gen-4-x16-graphics-card-with-dual-fan-black/6549561.p"
+    "url": "https://www.asrgo.com/files/attach/images/168022/145/258/1e4c0f49017513584b0d3c80fbaf8b6c.png",
+    "source": "https://www.asrgo.com/REPAIR/258145"
   },
   "Kingston Fury Beast 32GB DDR5": {
     "slug": "kingston-ddr5",
@@ -26,8 +26,8 @@
   },
   "MSI B650 Gaming Plus WiFi": {
     "slug": "msi-b650",
-    "url": "https://images-cdn.ubuy.ae/6699e0837b57e911194181ad-msi-b650-gaming-plus-wifi-motherboard.jpg",
-    "source": "https://www.msi.com/Motherboard/B650-GAMING-PLUS-WIFI"
+    "url": "https://files.pccasegear.com/UserFiles/B650-GAMING-PLUS-WIFI-msi-b650-gaming-plus-wi-fi-ddr5-motherboard-product1.jpg",
+    "source": "https://www.pccasegear.com/products/62528/msi-b650-gaming-plus-wi-fi-ddr5-motherboard"
   },
   "MSI PRO B760M-A WIFI DDR4": {
     "slug": "msi-b760m",
@@ -36,8 +36,8 @@
   },
   "Corsair Vengeance 16GB DDR4": {
     "slug": "corsair-ddr4",
-    "url": "https://www.stasonline.ro/image/cache/catalog/import/kit-memorie-corsair-vengeance-lpx-black-16gb-ddr4-4266mhz-cl19-dual-channel-idpn-cmk16gx4m2k4266c19-2-1000x1000-70.jpg",
-    "source": "https://www.corsair.com/ww/en/p/memory/cmk16gx4m2a2666c16/vengeance-lpx-16gb-2x8gb-ddr4-dram-2666mhz-c16-memory-kit-black-cmk16gx4m2a2666c16"
+    "url": "https://media.ldlc.com/r1600/ld/products/00/02/82/74/LD0002827437_2_0003391752.jpg",
+    "source": "https://www.ldlc.com/es-es/ficha/PB00199300.html"
   },
   "Seagate Barracuda 2TB": {
     "slug": "seagate-2tb",
