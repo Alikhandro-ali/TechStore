@@ -3,9 +3,11 @@ const specs={
  'AMD Ryzen 5 7600':{socket:'AM5',ram:'DDR5'},
  'Intel Core i5-14600KF':{socket:'LGA1700',ram:'DDR4/DDR5'},
  'MSI B650 Gaming Plus WiFi':{socket:'AM5',ram:'DDR5'},
- 'Kingston Fury Beast 32GB DDR5':{ram:'DDR5'}
+ 'Kingston Fury Beast 32GB DDR5':{ram:'DDR5'},
+ 'MSI PRO B760M-A WIFI DDR4':{socket:'LGA1700',ram:'DDR4'},
+ 'Corsair Vengeance 16GB DDR4':{ram:'DDR4'}
 }
-const categories=['Процессоры','Материнские платы','Оперативная память','Видеокарты','SSD']
+const categories=['Процессоры','Материнские платы','Оперативная память','Видеокарты','SSD','Блоки питания','Корпуса','Охлаждение']
 export default function Configurator({items,money}){
  const [chosen,setChosen]=useState({})
  const parts=categories.map(c=>items.find(p=>p.id===Number(chosen[c])))
