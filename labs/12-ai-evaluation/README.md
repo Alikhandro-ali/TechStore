@@ -8,8 +8,4 @@
 - [Workflow](../../.github/workflows/ai-eval.yml) — `.github/workflows/ai-eval.yml`
 - [Запуски](https://github.com/Alikhandro-ali/TechStore/actions/workflows/ai-eval.yml)
 
-## Статус и ограничения
-
-Отдельный учебный эксперимент, не функция магазина. Расчёт стоимости и вывод по качеству требуют проверки результатов.
-
 [← Все лабораторные](../README.md)
