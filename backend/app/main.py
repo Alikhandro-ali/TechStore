@@ -236,3 +236,17 @@ def edit_order(oid:int,data:OrderStatus,authorization: str | None = Header(defau
         order.status=data.status
         db.commit()
         return {"id":oid,"status":order.status}
+
+@app.get("/api/admin/customers")
+def admin_customers(authorization: str | None = Header(default=None)):
+    with Session(engine) as db:
+        require_admin(db,authorization)
+        return [{"id":a.id,"email":a.email} for a in db.scalars(select(Account).order_by(Account.id))]
+
+@app.get("/api/admin/stats")
+def admin_stats(authorization: str | None = Header(default=None)):
+    with Session(engine) as db:
+        require_admin(db,authorization)
+        orders=list(db.scalars(select(Order)))
+        products=list(db.scalars(select(Product)))
+        return {"orders":len(orders),"completed":sum(o.status=="completed" for o in orders),"completed_value":sum(o.total for o in orders if o.status=="completed"),"products":len(products),"low_stock":sum(p.stock<=3 for p in products),"customers":len(list(db.scalars(select(Account.id))))}
