@@ -7,9 +7,5 @@
 - [Инструкция проверки](../../docs/ai-report-guide.md) — `docs/ai-report-guide.md`
 - [Workflow](../../.github/workflows/status-report.yml) — `.github/workflows/status-report.yml`
 - [Успешная генерация](https://github.com/Alikhandro-ali/TechStore/actions/runs/48116847725)
-
-## Статус и ограничения
-
-Данные из GitHub; ручная проверка точности и сравнение времени не подтверждены.
-
+  
 [← Все лабораторные](../README.md)
