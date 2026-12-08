@@ -33,6 +33,14 @@ SEED_PRODUCTS = [
     ("Kingston Fury Beast 32GB DDR5", "Оперативная память", 58000, 20),
     ("Samsung 990 EVO 1TB", "SSD", 49000, 14),
     ("MSI B650 Gaming Plus WiFi", "Материнские платы", 109000, 6),
+    ("MSI PRO B760M-A WIFI DDR4", "Материнские платы", 89000, 7),
+    ("Corsair Vengeance 16GB DDR4", "Оперативная память", 26000, 12),
+    ("Seagate Barracuda 2TB", "HDD", 32000, 10),
+    ("Corsair RM750e", "Блоки питания", 62000, 8),
+    ("DeepCool AK400", "Охлаждение", 18000, 15),
+    ("DeepCool CH560", "Корпуса", 45000, 6),
+    ("Logitech G502 HERO", "Периферия", 29000, 9),
+    ("AMD Radeon RX 7800 XT", "Видеокарты", 299000, 0),
 ]
 
 @asynccontextmanager
