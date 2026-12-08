@@ -6,8 +6,4 @@
 - [Правила Scrum/Kanban](../../docs/workflow.md) — `docs/workflow.md`
 - [GitHub Issues](https://github.com/Alikhandro-ali/TechStore/issues)
 
-## Статус и ограничения
-
-GitHub Projects и приглашения участников отдельно не подтверждены.
-
 [← Все лабораторные](../README.md)
