@@ -8,9 +8,4 @@
 - [Pull Request #24](https://github.com/Alikhandro-ali/TechStore/pull/24)
 - [Успешный CI](https://github.com/Alikhandro-ali/TechStore/actions/runs/48121974345)
 - [Метрики](https://github.com/Alikhandro-ali/TechStore/actions/runs/48117777938)
-
-## Статус и ограничения
-
-CI реализован; production deployment, полные DORA и защита main не подтверждены.
-
 [← Все лабораторные](../README.md)
