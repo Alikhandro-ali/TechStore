@@ -18,6 +18,15 @@ engine = create_engine(
 class Base(DeclarativeBase):
     pass
 
+class Discount(Base):
+    __tablename__ = "discounts"
+    product_id: Mapped[int] = mapped_column(ForeignKey("products.id"), primary_key=True)
+    percent: Mapped[int] = mapped_column(Integer)
+
+def effective_price(db, product):
+    discount = db.get(Discount, product.id)
+    return product.price_kzt * (100 - (discount.percent if discount else 0)) // 100
+
 class Product(Base):
     __tablename__ = "products"
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
@@ -70,7 +79,7 @@ def products():
     with Session(engine) as db:
         result = db.scalars(select(Product).order_by(Product.id)).all()
         return [
-            {"id": p.id, "name": p.name, "category": p.category, "price_kzt": p.price_kzt, "stock": p.stock}
+            {"id": p.id, "name": p.name, "category": p.category, "price_kzt": effective_price(db,p), "original_price": p.price_kzt, "stock": p.stock}
             for p in result
         ]
 
@@ -162,8 +171,9 @@ def checkout(data: Checkout, authorization: str | None = Header(default=None)):
             if result.rowcount != 1:
                 raise HTTPException(409,"Insufficient stock or unknown product")
             product = db.get(Product,pid)
-            total += product.price_kzt*qty
-            lines.append({"product_id":pid,"name":product.name,"quantity":qty,"price_kzt":product.price_kzt})
+            price = effective_price(db,product)
+            total += price*qty
+            lines.append({"product_id":pid,"name":product.name,"quantity":qty,"price_kzt":price})
         order = Order(account_id=account_id,total=total,lines=json.dumps(lines,ensure_ascii=False))
         db.add(order)
         db.commit()
@@ -250,3 +260,16 @@ def admin_stats(authorization: str | None = Header(default=None)):
         orders=list(db.scalars(select(Order)))
         products=list(db.scalars(select(Product)))
         return {"orders":len(orders),"completed":sum(o.status=="completed" for o in orders),"completed_value":sum(o.total for o in orders if o.status=="completed"),"products":len(products),"low_stock":sum(p.stock<=3 for p in products),"customers":len(list(db.scalars(select(Account.id))))}
+
+class DiscountInput(BaseModel):
+    percent: int = Field(ge=0,le=90)
+
+@app.put("/api/admin/products/{pid}/discount")
+def set_discount(pid:int,data:DiscountInput,authorization: str | None = Header(default=None)):
+    with Session(engine) as db:
+        require_admin(db,authorization)
+        if not db.get(Product,pid):
+            raise HTTPException(404,"Product not found")
+        db.merge(Discount(product_id=pid,percent=data.percent))
+        db.commit()
+        return {"product_id":pid,"percent":data.percent}
