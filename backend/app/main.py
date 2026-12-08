@@ -49,7 +49,7 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
     allow_credentials=False,
-    allow_methods=["GET", "POST", "PATCH", "DELETE"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
     allow_headers=["*"],
 )
 
@@ -96,6 +96,11 @@ def password_hash(password, salt):
 @app.post("/api/register", status_code=201)
 def register(data: Credentials):
     from sqlalchemy.exc import IntegrityError
+    admin_email = os.getenv("ADMIN_EMAIL","").strip().lower()
+    if admin_email and data.email.lower()==admin_email:
+        admin_password=os.getenv("ADMIN_PASSWORD","")
+        if not admin_password or not hmac.compare_digest(data.password.encode(),admin_password.encode()):
+            raise HTTPException(403,"Reserved account")
     salt = secrets.token_hex(16)
     with Session(engine) as db:
         db.add(Account(email=data.email.lower(), password_hash=salt+":"+password_hash(data.password,salt)))
@@ -169,3 +174,57 @@ def logout(authorization: str | None = Header(default=None)):
         db.delete(db.get(LoginSession,hashlib.sha256(authorization[7:].encode()).hexdigest()))
         db.commit()
     return {"status":"ok"}
+
+def require_admin(db, authorization):
+    account = db.get(Account,current_account(db,authorization))
+    admin_email = os.getenv("ADMIN_EMAIL","").strip().lower()
+    if not admin_email or account.email != admin_email:
+        raise HTTPException(403,"Admin access required")
+    return account
+
+class ProductInput(BaseModel):
+    name: str = Field(min_length=1,max_length=150)
+    category: str = Field(min_length=1,max_length=80)
+    price_kzt: int = Field(gt=0,le=100000000)
+    stock: int = Field(ge=0,le=1000000)
+
+@app.get("/api/admin/orders")
+def admin_orders(authorization: str | None = Header(default=None)):
+    with Session(engine) as db:
+        require_admin(db,authorization)
+        return [{"id":o.id,"account_id":o.account_id,"total":o.total,"status":o.status,"items":json.loads(o.lines)} for o in db.scalars(select(Order).order_by(Order.id.desc()))]
+
+@app.post("/api/admin/products",status_code=201)
+def create_product(data: ProductInput, authorization: str | None = Header(default=None)):
+    with Session(engine) as db:
+        require_admin(db,authorization)
+        product=Product(**data.model_dump())
+        db.add(product)
+        db.commit()
+        return {"id":product.id}
+
+@app.put("/api/admin/products/{pid}")
+def edit_product(pid:int,data:ProductInput,authorization: str | None = Header(default=None)):
+    with Session(engine) as db:
+        require_admin(db,authorization)
+        product=db.get(Product,pid)
+        if not product:
+            raise HTTPException(404,"Product not found")
+        for key,value in data.model_dump().items():
+            setattr(product,key,value)
+        db.commit()
+        return {"id":pid}
+
+class OrderStatus(BaseModel):
+    status: str = Field(pattern="^(pending|processing|completed)$")
+
+@app.patch("/api/admin/orders/{oid}")
+def edit_order(oid:int,data:OrderStatus,authorization: str | None = Header(default=None)):
+    with Session(engine) as db:
+        require_admin(db,authorization)
+        order=db.get(Order,oid)
+        if not order:
+            raise HTTPException(404,"Order not found")
+        order.status=data.status
+        db.commit()
+        return {"id":oid,"status":order.status}
