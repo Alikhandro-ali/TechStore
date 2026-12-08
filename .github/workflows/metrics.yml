@@ -7,6 +7,7 @@ on:
     paths:
       - 'scripts/metrics.py'
       - 'scripts/dashboard.py'
+      - 'scripts/portfolio.py'
       - '.github/workflows/metrics.yml'
 permissions:
   contents: read
@@ -25,9 +26,14 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
       - run: pip install matplotlib
       - run: python scripts/dashboard.py
+      - run: python scripts/portfolio.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
       - uses: actions/upload-artifact@v4
         with:
           name: repository-metrics
           path: |
             metrics.json
             dashboard.png
+            portfolio.json
+            portfolio.png
