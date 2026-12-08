@@ -1,0 +1,28 @@
+name: Monte Carlo forecast
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'scripts/monte_carlo.py'
+      - '.github/workflows/forecast.yml'
+permissions:
+  contents: read
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install matplotlib
+      - run: python scripts/monte_carlo.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: forecast
+          path: |
+            forecast.json
+            forecast-histogram.png
+            forecast-cdf.png
