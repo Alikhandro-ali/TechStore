@@ -19,7 +19,7 @@ jobs:
       - run: pip install pillow requests
       - run: |
           python - <<'PY'
-          import json,io,requests,base64
+          import json,io,requests
           from pathlib import Path
           from PIL import Image,ImageOps
           from concurrent.futures import ThreadPoolExecutor
@@ -48,10 +48,6 @@ jobs:
           (out/'results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
           print(json.dumps(result,ensure_ascii=False))
           print('Loaded',sum(x['loaded'] for x in result),'of',len(result))
-          for p in sorted(out.glob('*.webp')):
-              encoded=base64.b64encode(p.read_bytes()).decode('ascii')
-              for start in range(0,len(encoded),3000):
-                  print('PHOTO_DATA:'+p.stem+':'+str(start)+':'+encoded[start:start+3000])
           PY
       - uses: actions/upload-artifact@v4
         with:

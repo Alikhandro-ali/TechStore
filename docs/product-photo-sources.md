@@ -16,3 +16,5 @@
 - DeepCool CH560: [карточка](https://gaminggear.bg/deepcool-ch560-black-komputarna-kutiya-8407) · [изображение](https://gaminggear.bg/resources/deepcool-ch560-black-komputarna-kutiya-3.webp)
 - Logitech G502 HERO: [карточка](https://www.logitechg.com/en-us/shop/p/g502-hero-gaming-mouse) · [изображение](https://down-ph.img.susercontent.com/file/ph-11134207-7qul9-ljwclkn9mmp8c0)
 - AMD Radeon RX 7800 XT: [карточка](https://www.inkl.com/news/all-the-amd-rx-7800-xt-and-rx-7700-xt-graphics-cards) · [изображение](https://cdn.mos.cms.futurecdn.net/WMt6Qih8sxeshbf8F7dLEg.jpg)
+
+Все 14 изображений проверены, оптимизированы в WebP (до 640 px) и сохранены локально в `frontend/public/products/`. Проверка загрузки: https://github.com/Alikhandro-ali/TechStore/actions/runs/48127300789.
