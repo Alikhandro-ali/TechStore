@@ -1,0 +1,55 @@
+name: Validate catalog photos
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'frontend/src/productMedia.json'
+      - '.github/workflows/product-photos.yml'
+permissions:
+  contents: read
+jobs:
+  images:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install pillow requests
+      - run: |
+          python - <<'PY'
+          import json,io,requests
+          from pathlib import Path
+          from PIL import Image,ImageOps
+          from concurrent.futures import ThreadPoolExecutor
+          data=json.loads(Path('frontend/src/productMedia.json').read_text())
+          out=Path('photo-check')
+          out.mkdir(exist_ok=True)
+          def fetch(entry):
+              name,photo=entry
+              try:
+                  r=requests.get(photo['url'],headers={'User-Agent':'Mozilla/5.0'},timeout=18)
+                  r.raise_for_status()
+                  if len(r.content)>15_000_000: raise ValueError('oversized')
+                  im=ImageOps.exif_transpose(Image.open(io.BytesIO(r.content))).convert('RGBA')
+                  if min(im.size)<100: raise ValueError('tiny image')
+                  im.thumbnail((640,640))
+                  canvas=Image.new('RGB',im.size,'white')
+                  canvas.paste(im,mask=im.getchannel('A'))
+                  buf=io.BytesIO()
+                  canvas.save(buf,'WEBP',quality=82)
+                  (out/(photo['slug']+'.webp')).write_bytes(buf.getvalue())
+                  return {'name':name,'slug':photo['slug'],'loaded':True,'size':list(im.size)}
+              except Exception as e:
+                  return {'name':name,'slug':photo['slug'],'loaded':False,'error':str(e)}
+          with ThreadPoolExecutor(max_workers=6) as pool:
+              result=list(pool.map(fetch,data.items()))
+          (out/'results.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
+          print(json.dumps(result,ensure_ascii=False))
+          print('Loaded',sum(x['loaded'] for x in result),'of',len(result))
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: validated-product-photos
+          path: photo-check

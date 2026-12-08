@@ -1,0 +1,72 @@
+{
+  "AMD Ryzen 5 7600": {
+    "slug": "ryzen-5-7600",
+    "url": "https://pub-8e1ee0ecf3fd451d9d73764384642ceb.r2.dev/amd-ryzen-5-7600.png",
+    "source": "https://supereview.com.br/comparar/amd-ryzen-5-7600-vs-amd-ryzen-5-5600"
+  },
+  "Intel Core i5-14600KF": {
+    "slug": "intel-i5-14600kf",
+    "url": "https://c.dns-shop.ru/thumb/st4/fit/1200/1200/c2b9aa6451dd76aa84383e6aaa2f5c03/q85_73d7fc12596fb0b94bf14b444955c7445c1b3a0bb99a85f582bb9f411cb5a27a.jpg",
+    "source": "https://dns-shop.ge/ka/product/3e2b868e7233ed20/cpu-intel-core-i5-14600kf-box/"
+  },
+  "NVIDIA GeForce RTX 4060 8GB": {
+    "slug": "rtx-4060",
+    "url": "https://pisces.bbystatic.com/image2/BestBuy_US/images/products/6549/6549561_sd.jpg",
+    "source": "https://www.bestbuy.com/site/pny-geforce-rtx-4060-8gb-gddr6-pcie-gen-4-x16-graphics-card-with-dual-fan-black/6549561.p"
+  },
+  "Kingston Fury Beast 32GB DDR5": {
+    "slug": "kingston-ddr5",
+    "url": "https://img.openshop.com.hk/s2/202302/63eb1b2b81e40.jpg",
+    "source": "https://www.openshop.com.hk/product/38234"
+  },
+  "Samsung 990 EVO 1TB": {
+    "slug": "samsung-990-evo",
+    "url": "https://media.lifeinformatica.com/contents/assets/SDSAM093/imgs/MZ-V9E1T0BW-03.png",
+    "source": "https://lifeinformatica.com/tienda/samsung-990-evo-1tb-ssd-m-2-nvme/"
+  },
+  "MSI B650 Gaming Plus WiFi": {
+    "slug": "msi-b650",
+    "url": "https://images-cdn.ubuy.ae/6699e0837b57e911194181ad-msi-b650-gaming-plus-wifi-motherboard.jpg",
+    "source": "https://www.msi.com/Motherboard/B650-GAMING-PLUS-WIFI"
+  },
+  "MSI PRO B760M-A WIFI DDR4": {
+    "slug": "msi-b760m",
+    "url": "https://files.pccasegear.com/images/1673925805-PRO-B760M-A-WIFI-DDR4-thb.jpg",
+    "source": "https://www.pccasegear.com/products/60669/msi-pro-b760m-a-wifi-ddr4-motherboard"
+  },
+  "Corsair Vengeance 16GB DDR4": {
+    "slug": "corsair-ddr4",
+    "url": "https://www.stasonline.ro/image/cache/catalog/import/kit-memorie-corsair-vengeance-lpx-black-16gb-ddr4-4266mhz-cl19-dual-channel-idpn-cmk16gx4m2k4266c19-2-1000x1000-70.jpg",
+    "source": "https://www.corsair.com/ww/en/p/memory/cmk16gx4m2a2666c16/vengeance-lpx-16gb-2x8gb-ddr4-dram-2666mhz-c16-memory-kit-black-cmk16gx4m2a2666c16"
+  },
+  "Seagate Barracuda 2TB": {
+    "slug": "seagate-2tb",
+    "url": "https://www.pc-koubou.jp/upload/save_image/10161800_5bc5a89d98c2c.jpg",
+    "source": "https://www.pc-koubou.jp/products/detail.php?product_id=648113"
+  },
+  "Corsair RM750e": {
+    "slug": "corsair-rm750e",
+    "url": "https://media.topachat.com/media/s550/67d2a204965f4f3109346244.jpg",
+    "source": "https://www.topachat.com/pages/detail2_cat_est_micro_puis_rubrique_est_w_ali_puis_ref_est_in20026413.html"
+  },
+  "DeepCool AK400": {
+    "slug": "deepcool-ak400",
+    "url": "https://p.jarcomputers.com/680x680/36/FANCPDEEPCOOLRAK400BKNNMNG1_680x680.jpg",
+    "source": "https://www.jarcomputers.com/deepcool-ak400-r-ak400-bknnmn-g-1-prod-fancpdeepcoolrak400bknnmng1.html"
+  },
+  "DeepCool CH560": {
+    "slug": "deepcool-ch560",
+    "url": "https://gaminggear.bg/resources/deepcool-ch560-black-komputarna-kutiya-3.webp",
+    "source": "https://gaminggear.bg/deepcool-ch560-black-komputarna-kutiya-8407"
+  },
+  "Logitech G502 HERO": {
+    "slug": "logitech-g502",
+    "url": "https://down-ph.img.susercontent.com/file/ph-11134207-7qul9-ljwclkn9mmp8c0",
+    "source": "https://www.logitechg.com/en-us/shop/p/g502-hero-gaming-mouse"
+  },
+  "AMD Radeon RX 7800 XT": {
+    "slug": "rx-7800-xt",
+    "url": "https://cdn.mos.cms.futurecdn.net/WMt6Qih8sxeshbf8F7dLEg.jpg",
+    "source": "https://www.inkl.com/news/all-the-amd-rx-7800-xt-and-rx-7700-xt-graphics-cards"
+  }
+}
