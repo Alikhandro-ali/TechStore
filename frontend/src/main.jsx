@@ -10,6 +10,30 @@ function App() {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('Все')
   const [cart, setCart] = useState({})
+  const [token,setToken] = useState('')
+  const [email,setEmail] = useState('')
+  const [password,setPassword] = useState('')
+  const [notice,setNotice] = useState('')
+  const [orders,setOrders] = useState([])
+  async function api(path,method='GET',body) {
+    const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})})
+    const data=await r.json()
+    if(!r.ok) throw new Error(typeof data.detail==='string'?data.detail:'Проверьте введённые данные')
+    return data
+  }
+  async function auth(register) {
+    try {
+      if(register) await api('register','POST',{email,password})
+      const data=await api('login','POST',{email,password})
+      setToken(data.token);setPassword('');setNotice('Вы вошли в аккаунт')
+    } catch(e){setNotice(e.message)}
+  }
+  async function checkout(){
+    try {
+      const order=await api('orders','POST',{items:Object.entries(cart).filter(([id,q])=>q>0).map(([id,q])=>({product_id:Number(id),quantity:q}))})
+      setCart({});setNotice('Заказ №'+order.id+' оформлен');setItems(await api('products'))
+    }catch(e){setNotice(e.message)}
+  }
   useEffect(() => {
     fetch('/api/products')
       .then(r => { if (!r.ok) throw new Error('API недоступен'); return r.json() })
@@ -35,7 +59,12 @@ function App() {
         {!error && items.length===0 && <p>Загружаем каталог...</p>}
         {!error && items.length>0 && visible.length===0 && <p>По запросу ничего не найдено.</p>}
       </section>
-      <section className="about" id="about"><h2>TechStore — учебный IT-проект</h2><p>Команда: Туленов Мухаммедали (PM / Backend), Максат Мирас (Frontend), Сапабек Аян (Design & QA).</p><p>Первый MVP: каталог и корзина. Оформление заказов будет добавлено на следующем этапе.</p></section>
+      <section className="about" id="account"><h2>Аккаунт и корзина</h2>
+      {!token?<div className="filters"><input type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)}/><input type="password" placeholder="Пароль (от 8 символов)" value={password} onChange={e=>setPassword(e.target.value)}/><button onClick={()=>auth(false)}>Войти</button><button onClick={()=>auth(true)}>Регистрация</button></div>:<div><p>{email}</p><button onClick={async()=>{try{await api('logout','POST')}catch(e){setNotice(e.message)}finally{setToken('');setOrders([])}}}>Выйти</button><button onClick={async()=>{try{setOrders(await api('orders'))}catch(e){setNotice(e.message)}}}>Мои заказы</button></div>}
+      {items.filter(p=>cart[p.id]>0).map(p=><p key={p.id}>{p.name} × {cart[p.id]} <button onClick={()=>setCart(c=>({...c,[p.id]:Math.max(0,c[p.id]-1)}))}>−</button></p>)}
+      <p>Итого: {money(total)}</p><button disabled={!token||!qty} onClick={checkout}>Оформить заказ</button><p role="status">{notice}</p>
+      {orders.map(o=><p key={o.id}>Заказ №{o.id} · {money(o.total)} · {o.status}</p>)}</section>
+      <section className="about" id="about"><h2>TechStore — учебный IT-проект</h2><p>Команда: Туленов Мухаммедали (PM / Backend), Максат Мирас (Frontend), Сапабек Аян (Design & QA).</p><p>Учебный магазин: каталог, корзина, аккаунт и оформление заказов без онлайн-оплаты.</p></section>
     </main><footer><div className="shell">© TechStore · Educational project</div></footer>
   </div>
 }
