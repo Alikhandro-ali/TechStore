@@ -1,0 +1,28 @@
+name: Repository metrics
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 5 * * 1'
+  push:
+    paths:
+      - 'scripts/metrics.py'
+      - '.github/workflows/metrics.yml'
+permissions:
+  contents: read
+  issues: read
+  deployments: read
+jobs:
+  metrics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python scripts/metrics.py
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: repository-metrics
+          path: metrics.json
