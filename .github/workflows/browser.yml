@@ -1,0 +1,83 @@
+name: Browser checkout
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checkout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r backend/requirements.txt playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: npm install --prefix frontend
+      - name: Register and order in real Chromium browser
+        run: |
+          (cd backend && DATABASE_URL="sqlite:///${RUNNER_TEMP}/browser-test.db" python -m uvicorn app.main:app --host 127.0.0.1 --port 8000) > backend-browser.log 2>&1 &
+          npm run dev --prefix frontend -- --host 127.0.0.1 --port 5173 > frontend-browser.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:5173/api/health && curl -fsS http://127.0.0.1:5173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright, expect
+          from uuid import uuid4
+          with sync_playwright() as p:
+              browser = p.chromium.launch()
+              page = browser.new_page()
+              try:
+                  page.goto("http://127.0.0.1:5173")
+                  product = page.locator("article.product").filter(has_text="AMD Ryzen 5 7600")
+                  expect(product).to_be_visible(timeout=20000)
+                  initial = page.request.get("http://127.0.0.1:5173/api/products").json()
+                  item = next(x for x in initial if x["name"] == "AMD Ryzen 5 7600")
+                  product.get_by_role("button", name="В корзину", exact=True).click()
+                  account = page.locator("#account")
+                  order_button = account.get_by_role("button", name="Оформить заказ", exact=True)
+                  expect(order_button).to_be_disabled()
+                  email = f"{uuid4().hex}@example.com"
+                  account.get_by_placeholder("Email", exact=True).fill(email)
+                  account.locator('input[type=password]').fill("BrowserTest123!")
+                  account.get_by_role("button", name="Регистрация", exact=True).click()
+                  expect(account.get_by_role("status")).to_have_text("Вы вошли в аккаунт")
+                  expect(order_button).to_be_enabled()
+                  with page.expect_response(lambda r: r.url.endswith("/api/orders") and r.request.method == "POST") as response:
+                      order_button.click()
+                  assert response.value.status == 201, response.value.text()
+                  order = response.value.json()
+                  assert order["total"] == item["price_kzt"]
+                  expect(account.get_by_role("status")).to_have_text(f"Заказ №{order['id']} оформлен")
+                  expect(order_button).to_be_disabled()
+                  account.get_by_role("button", name="Мои заказы", exact=True).click()
+                  expect(account.get_by_text(f"Заказ №{order['id']} ·", exact=False)).to_be_visible()
+                  after = page.request.get("http://127.0.0.1:5173/api/products").json()
+                  assert next(x for x in after if x["id"] == item["id"])["stock"] == item["stock"]-1
+                  account.get_by_role("button", name="Выйти", exact=True).click()
+                  expect(account.get_by_role("button", name="Войти", exact=True)).to_be_visible()
+                  account.locator('input[type=password]').fill("BrowserTest123!")
+                  account.get_by_role("button", name="Войти", exact=True).click()
+                  expect(account.get_by_role("status")).to_have_text("Вы вошли в аккаунт")
+                  account.get_by_role("button", name="Мои заказы", exact=True).click()
+                  expect(account.get_by_text(f"Заказ №{order['id']} ·", exact=False)).to_be_visible()
+                  print(f"PASS: registration, login, cart, order {order['id']}, total {order['total']}, stock {item['stock']} -> {item['stock']-1}, history after re-login")
+              finally:
+                  page.screenshot(path="browser-checkout.png", full_page=True)
+                  browser.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-checkout-evidence
+          path: |
+            browser-checkout.png
+            backend-browser.log
+            frontend-browser.log
