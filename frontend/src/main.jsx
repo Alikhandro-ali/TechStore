@@ -19,7 +19,8 @@ function App() {
   const [admin,setAdmin] = useState(null)
   const [draft,setDraft] = useState({name:'',category:'',price_kzt:0,stock:0})
   const [editId,setEditId] = useState(null)
-  const [favorites,setFavorites] = useState([])
+  const [favorites,setFavorites] = useState(()=>{try{return JSON.parse(localStorage.getItem('techstore-favorites')||'[]')}catch{return []}})
+  useEffect(()=>{localStorage.setItem('techstore-favorites',JSON.stringify(favorites))},[favorites])
   const [onlyFavorites,setOnlyFavorites] = useState(false)
   const [compare,setCompare] = useState([])
   async function openAdmin(){try{setAdmin(await api('admin/orders'))}catch(e){setNotice(e.message)}}
