@@ -14,7 +14,15 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements.txt
-      - run: python -m pytest -q
+      - run: pip install ruff pip-audit
+      - run: ruff check --select E9,F63,F7,F82 app tests
+      - run: python -m pytest -q --junitxml=test-results.xml
+      - run: pip-audit
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: backend-tests
+          path: backend/test-results.xml
   frontend:
     runs-on: ubuntu-latest
     defaults:
@@ -27,3 +35,10 @@ jobs:
           node-version: '22'
       - run: npm install
       - run: npm run build
+      - run: npm audit --audit-level=high
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: frontend-build
+          path: frontend/dist
+
