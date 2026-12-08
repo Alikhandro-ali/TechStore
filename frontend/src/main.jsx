@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './style.css'
+import Configurator from './Configurator.jsx'
 
 const money = (n) => new Intl.NumberFormat('ru-KZ').format(n) + ' ₸'
 
@@ -68,7 +69,7 @@ function App() {
         {!error && items.length===0 && <p>Загружаем каталог...</p>}
         {!error && items.length>0 && visible.length===0 && <p>По запросу ничего не найдено.</p>}
       </section>
-      <section className="about"><h2>Сравнение товаров</h2>{items.filter(p=>compare.includes(p.id)).map(p=><p key={p.id}>{p.name} — {p.category} — {money(p.price_kzt)} — остаток {p.stock}</p>)}</section>
+      <Configurator items={items} money={money}/><section className="about"><h2>Сравнение товаров</h2>{items.filter(p=>compare.includes(p.id)).map(p=><p key={p.id}>{p.name} — {p.category} — {money(p.price_kzt)} — остаток {p.stock}</p>)}</section>
       <section className="about" id="account"><h2>Аккаунт и корзина</h2>
       {!token?<div className="filters"><input type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)}/><input type="password" placeholder="Пароль (от 8 символов)" value={password} onChange={e=>setPassword(e.target.value)}/><button onClick={()=>auth(false)}>Войти</button><button onClick={()=>auth(true)}>Регистрация</button></div>:<div><p>{email}</p><button onClick={async()=>{try{await api('logout','POST')}catch(e){setNotice(e.message)}finally{setToken('');setOrders([]);setAdmin(null)}}}>Выйти</button><button onClick={async()=>{try{setOrders(await api('orders'))}catch(e){setNotice(e.message)}}}>Мои заказы</button></div>}
       {items.filter(p=>cart[p.id]>0).map(p=><p key={p.id}>{p.name} × {cart[p.id]} <button onClick={()=>setCart(c=>({...c,[p.id]:Math.max(0,c[p.id]-1)}))}>−</button></p>)}
