@@ -15,6 +15,15 @@ function App() {
   const [password,setPassword] = useState('')
   const [notice,setNotice] = useState('')
   const [orders,setOrders] = useState([])
+  const [admin,setAdmin] = useState(null)
+  const [draft,setDraft] = useState({name:'',category:'',price_kzt:0,stock:0})
+  const [editId,setEditId] = useState(null)
+  const [favorites,setFavorites] = useState([])
+  const [onlyFavorites,setOnlyFavorites] = useState(false)
+  const [compare,setCompare] = useState([])
+  async function openAdmin(){try{setAdmin(await api('admin/orders'))}catch(e){setNotice(e.message)}}
+  async function saveProduct(){try{await api('admin/products'+(editId?'/'+editId:''),editId?'PUT':'POST',draft);setItems(await api('products'));setEditId(null);setDraft({name:'',category:'',price_kzt:0,stock:0});setNotice('Товар сохранён')}catch(e){setNotice(e.message)}}
+
   async function api(path,method='GET',body) {
     const r=await fetch('/api/'+path,{method,headers:{'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},...(body?{body:JSON.stringify(body)}:{})})
     const data=await r.json()
@@ -42,9 +51,9 @@ function App() {
   }, [])
   const categories = ['Все', ...new Set(items.map(p => p.category))]
   const visible = useMemo(() => items.filter(p =>
-    (category === 'Все' || p.category === category) &&
+    (!onlyFavorites || favorites.includes(p.id)) && (category === 'Все' || p.category === category) &&
     p.name.toLowerCase().includes(query.toLowerCase())
-  ), [items, category, query])
+  ), [items, category, query, onlyFavorites, favorites])
   const qty = Object.values(cart).reduce((a, b) => a + b, 0)
   const total = items.reduce((a, p) => a + (cart[p.id] || 0) * p.price_kzt, 0)
   const add = (p) => setCart(prev => ({ ...prev, [p.id]: Math.min(p.stock, (prev[p.id] || 0) + 1) }))
@@ -55,15 +64,17 @@ function App() {
       <section id="catalog"><div className="section-title"><div><div className="eyebrow">SHOP / 01</div><h2>Каталог комплектующих</h2></div><div className="count">{visible.length} товаров</div></div>
         <div className="filters"><input aria-label="Поиск" placeholder="Поиск по названию..." value={query} onChange={e=>setQuery(e.target.value)}/><select aria-label="Категория" value={category} onChange={e=>setCategory(e.target.value)}>{categories.map(c=><option key={c}>{c}</option>)}</select></div>
         {error && <div className="error">{error}</div>}
-        <div className="products">{visible.map(p=><article className="product" key={p.id}><div className="product-art">▣</div><div className="product-body"><div className="category">{p.category}</div><h3>{p.name}</h3><p className="stock">{p.stock ? '● В наличии · ' + p.stock + ' шт.' : 'Нет в наличии'}</p><div className="purchase"><strong>{money(p.price_kzt)}</strong><button disabled={!p.stock || (cart[p.id]||0)>=p.stock} onClick={()=>add(p)}>{(cart[p.id]||0)>0 ? '+ Ещё' : 'В корзину'}</button></div></div></article>)}</div>
+        <button onClick={()=>setOnlyFavorites(v=>!v)}>{onlyFavorites?"Все товары":"Избранное"}</button><div className="products">{visible.map(p=><article className="product" key={p.id}><div className="product-art">▣</div><div className="product-body"><button onClick={()=>setFavorites(v=>v.includes(p.id)?v.filter(x=>x!==p.id):[...v,p.id])}>{favorites.includes(p.id)?"♥":"♡"}</button><button onClick={()=>setCompare(v=>v.includes(p.id)?v.filter(x=>x!==p.id):v.length<4?[...v,p.id]:v)}> {compare.includes(p.id)?"Убрать":"Сравнить"}</button><div className="category">{p.category}</div><h3>{p.name}</h3><p className="stock">{p.stock ? '● В наличии · ' + p.stock + ' шт.' : 'Нет в наличии'}</p><div className="purchase"><strong>{money(p.price_kzt)}</strong><button disabled={!p.stock || (cart[p.id]||0)>=p.stock} onClick={()=>add(p)}>{(cart[p.id]||0)>0 ? '+ Ещё' : 'В корзину'}</button></div></div></article>)}</div>
         {!error && items.length===0 && <p>Загружаем каталог...</p>}
         {!error && items.length>0 && visible.length===0 && <p>По запросу ничего не найдено.</p>}
       </section>
+      <section className="about"><h2>Сравнение товаров</h2>{items.filter(p=>compare.includes(p.id)).map(p=><p key={p.id}>{p.name} — {p.category} — {money(p.price_kzt)} — остаток {p.stock}</p>)}</section>
       <section className="about" id="account"><h2>Аккаунт и корзина</h2>
-      {!token?<div className="filters"><input type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)}/><input type="password" placeholder="Пароль (от 8 символов)" value={password} onChange={e=>setPassword(e.target.value)}/><button onClick={()=>auth(false)}>Войти</button><button onClick={()=>auth(true)}>Регистрация</button></div>:<div><p>{email}</p><button onClick={async()=>{try{await api('logout','POST')}catch(e){setNotice(e.message)}finally{setToken('');setOrders([])}}}>Выйти</button><button onClick={async()=>{try{setOrders(await api('orders'))}catch(e){setNotice(e.message)}}}>Мои заказы</button></div>}
+      {!token?<div className="filters"><input type="email" placeholder="Email" value={email} onChange={e=>setEmail(e.target.value)}/><input type="password" placeholder="Пароль (от 8 символов)" value={password} onChange={e=>setPassword(e.target.value)}/><button onClick={()=>auth(false)}>Войти</button><button onClick={()=>auth(true)}>Регистрация</button></div>:<div><p>{email}</p><button onClick={async()=>{try{await api('logout','POST')}catch(e){setNotice(e.message)}finally{setToken('');setOrders([]);setAdmin(null)}}}>Выйти</button><button onClick={async()=>{try{setOrders(await api('orders'))}catch(e){setNotice(e.message)}}}>Мои заказы</button></div>}
       {items.filter(p=>cart[p.id]>0).map(p=><p key={p.id}>{p.name} × {cart[p.id]} <button onClick={()=>setCart(c=>({...c,[p.id]:Math.max(0,c[p.id]-1)}))}>−</button></p>)}
       <p>Итого: {money(total)}</p><button disabled={!token||!qty} onClick={checkout}>Оформить заказ</button><p role="status">{notice}</p>
       {orders.map(o=><p key={o.id}>Заказ №{o.id} · {money(o.total)} · {o.status}</p>)}</section>
+      {token&&<section className="about"><button onClick={openAdmin}>Администрирование</button>{admin!==null&&<div><h2>Управление товарами</h2>{items.map(p=><p key={p.id}>{p.name} · {p.stock} <button onClick={()=>{setEditId(p.id);setDraft({name:p.name,category:p.category,price_kzt:p.price_kzt,stock:p.stock})}}>Редактировать</button></p>)}<div className="filters">{Object.keys(draft).map(k=><input key={k} aria-label={k} placeholder={k} type={typeof draft[k]==='number'?'number':'text'} value={draft[k]} onChange={e=>setDraft(d=>({...d,[k]:typeof d[k]==='number'?Number(e.target.value):e.target.value}))}/>)}<button onClick={saveProduct}>{editId?'Сохранить':'Добавить товар'}</button></div><h2>Заказы</h2>{admin.map(o=><p key={o.id}>№{o.id} · {money(o.total)} <select value={o.status} onChange={async e=>{try{await api('admin/orders/'+o.id,'PATCH',{status:e.target.value});await openAdmin()}catch(err){setNotice(err.message)}}}>{['pending','processing','completed'].map(x=><option key={x}>{x}</option>)}</select></p>)}</div>}</section>}
       <section className="about" id="about"><h2>TechStore — учебный IT-проект</h2><p>Команда: Туленов Мухаммедали (PM / Backend), Максат Мирас (Frontend), Сапабек Аян (Design & QA).</p><p>Учебный магазин: каталог, корзина, аккаунт и оформление заказов без онлайн-оплаты.</p></section>
     </main><footer><div className="shell">© TechStore · Educational project</div></footer>
   </div>
