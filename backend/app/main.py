@@ -9,6 +9,8 @@ from sqlalchemy import Integer, String, ForeignKey, Text, update
 from pydantic import BaseModel, Field
 import hashlib, secrets, hmac, json
 
+from .support import router as support_router
+
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./techstore.db")
 engine = create_engine(
     DATABASE_URL,
@@ -62,6 +64,7 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="TechStore API", version="0.1.0", lifespan=lifespan)
+app.include_router(support_router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:5173", "http://127.0.0.1:5173"],
@@ -177,7 +180,7 @@ def checkout(data: Checkout, authorization: str | None = Header(default=None)):
         order = Order(account_id=account_id,total=total,lines=json.dumps(lines,ensure_ascii=False))
         db.add(order)
         db.commit()
-        return {"id":order.id,"total":total,"status":order.status}
+        return {"id":order.id,"total":total,"status":order.status,"items":lines}
 
 @app.get("/api/orders")
 def orders(authorization: str | None = Header(default=None)):
