@@ -1,0 +1,15 @@
+services:
+  backend:
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+
+  ollama:
+    image: ollama/ollama:0.6.8
+    profiles: [ai-pm]
+    ports:
+      - "127.0.0.1:11434:11434"
+    volumes:
+      - ollama_models:/root/.ollama
+
+volumes:
+  ollama_models:

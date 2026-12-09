@@ -12,3 +12,15 @@ dist/
 .env.*
 !.env.example
 .DS_Store
+
+# Generated local reports and browser evidence
+/ai-report/
+/status-facts.json
+/status-report.md
+/status-ai-draft.md
+/verification.md
+/project-advice.md
+/browser-checkout.png
+/*-browser.log
+*.sqlite
+*.sqlite3

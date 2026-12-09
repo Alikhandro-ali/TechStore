@@ -35,4 +35,5 @@ jobs:
           path: |
             status-facts.json
             status-report.md
+            status-ai-draft.md
             verification.md
