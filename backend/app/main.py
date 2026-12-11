@@ -36,7 +36,7 @@ class Product(Base):
     stock: Mapped[int] = mapped_column(Integer, default=0)
 
 SEED_PRODUCTS = [
-    ("AMD Ryzen 5 7600", "Процессоры", 105000, 12),
+    ("AMD Ryzen 5 7600", "Процессоры", 10050000000, 12),
     ("Intel Core i5-14600KF", "Процессоры", 139000, 8),
     ("NVIDIA GeForce RTX 4060 8GB", "Видеокарты", 185000, 5),
     ("Kingston Fury Beast 32GB DDR5", "Оперативная память", 58000, 20),
